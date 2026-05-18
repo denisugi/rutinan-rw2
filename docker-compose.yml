@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: rutinan-app
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+    depends_on:
+      - db
+    networks:
+      - rutinan-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: rutinan-nginx
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    volumes:
+      - ./:/var/www/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - rutinan-network
+
+  db:
+    image: mysql:8.0
+    container_name: rutinan-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: rutinan_rw2
+      MYSQL_ROOT_PASSWORD: rutinan_secure_pass_2024
+    ports:
+      - "3307:3306"
+    volumes:
+      - rutinan-db-data:/var/lib/mysql
+    networks:
+      - rutinan-network
+
+volumes:
+  rutinan-db-data:
+
+networks:
+  rutinan-network:
